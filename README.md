@@ -43,6 +43,22 @@ An APK must use the same signing key to update an existing installation. Verify 
 
 Aimed shots use the classic body-part picker with a mobile CANCEL button. Elevators use the classic floor selector.
 
+### Interface screenshots
+
+Captured in-game on Android test builds using the previously approved UI. Select a screenshot to view it at full size.
+
+| World HUD | Inventory and item actions |
+| --- | --- |
+| [![Landscape HUD at the Vault 13 entrance](docs/screenshots/world-hud.png)](docs/screenshots/world-hud.png) | [![Item actions open over the inventory and equipment slots](docs/screenshots/inventory-actions.png)](docs/screenshots/inventory-actions.png) |
+
+| Character progression | Dialogue |
+| --- | --- |
+| [![Level-up screen with skill points and perk selection](docs/screenshots/level-up.png)](docs/screenshots/level-up.png) | [![Conversation in Shady Sands with large reply buttons and a dialogue history control](docs/screenshots/dialogue.png)](docs/screenshots/dialogue.png) |
+
+| Pip-Boy | Town map |
+| --- | --- |
+| [![Pip-Boy video archives with status and automap tabs](docs/screenshots/pip-boy.png)](docs/screenshots/pip-boy.png) | [![Shady Sands map with a touch entry marker and location shortcuts](docs/screenshots/town-map.png)](docs/screenshots/town-map.png) |
+
 ## Known issues and limitations
 
 | Area | Details |

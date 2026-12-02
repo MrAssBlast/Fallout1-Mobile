@@ -1,0 +1,3 @@
+Modified Fallout Community Edition, private/non-commercial local prototype. Upstream Alex Batalov and contributors; baseline 0609bcfd0ec40ff0571d0f57fab2821eb461dc8b. Local changes: modern Android build, signed MVE motion offsets, private hash-verified asset bootstrap. SDL2 nonblocking sensor poll adapted for NDK29. Original game resources retain their original copyright; no public redistribution authorized. Full license texts accompany this APK in assets/notices.
+
+Selectable direct-touch input MVP: absolute taps, existing context actions, camera pan, synthetic-event filtering, and Android mode selector. Gameplay/scripts/save serialization are unchanged.

@@ -1,0 +1,154 @@
+plugins {
+    id 'com.android.application'
+}
+
+def gameAssetRoot = rootProject.file('../../artifacts/packaged-assets')
+def mobileAssetRoot = rootProject.file('../../artifacts/mobile-ui-assets')
+def gameManifest = new File(gameAssetRoot, 'fallout-content/asset-manifest.json')
+def manifestBytes = gameManifest.isFile() ? gameManifest.bytes : null
+def contentId = manifestBytes == null ? '' : new groovy.json.JsonSlurper().parse(manifestBytes).content_id
+def manifestHash = manifestBytes == null ? '' : java.security.MessageDigest.getInstance('SHA-256')
+    .digest(manifestBytes).encodeHex().toString()
+if (manifestBytes != null && !(contentId ==~ /[a-f0-9]{64}/)) {
+    throw new GradleException('Invalid game asset manifest. Run build-apk.ps1 to prepare the original game data.')
+}
+
+android {
+    namespace 'com.alexbatalov.falloutce'
+    compileSdk 36
+    ndkVersion '29.0.14206865'
+    buildToolsVersion '36.0.0'
+
+    defaultConfig {
+        applicationId 'com.alexbatalov.falloutce'
+        minSdk 23
+        targetSdk 32
+        versionCode 16
+        versionName '1.0.3-mobile.16'
+        externalNativeBuild {
+            cmake {
+                arguments '-DANDROID_STL=c++_static',
+                    '-DFALLOUT_NATIVE_UI_QA=' + (project.hasProperty('nativeUiQa') ? 'ON' : 'OFF'),
+                    '-DFETCHCONTENT_SOURCE_DIR_SDL2=' + rootProject.file('../../.local/sources/SDL').absolutePath.replace('\\', '/'),
+                    '-DFETCHCONTENT_SOURCE_DIR_ADECODE=' + rootProject.file('../../.local/sources/adecode').absolutePath.replace('\\', '/'),
+                    '-DCMAKE_JOB_POOLS=ce_compile=4', '-DCMAKE_JOB_POOL_COMPILE=ce_compile'
+                abiFilters 'arm64-v8a', 'x86_64'
+
+                // TODO: Remove once format issues are resolved.
+                cppFlags '-Wno-format-security'
+
+                // Specify target library explicitly as there is a shared zlib,
+                // that we don't need to be linked in.
+                targets 'fallout-ce'
+            }
+        }
+    }
+
+    flavorDimensions 'resources'
+    buildFeatures { buildConfig true }
+    productFlavors {
+        baseline { dimension 'resources' }
+        standalone {
+            dimension 'resources'
+            applicationIdSuffix '.standalone'
+            buildConfigField 'String', 'CE_CONTENT_ID', groovy.json.JsonOutput.toJson(contentId)
+            buildConfigField 'String', 'CE_MANIFEST_SHA256', groovy.json.JsonOutput.toJson(manifestHash)
+        }
+    }
+    sourceSets.standalone.assets.srcDirs += [gameAssetRoot, mobileAssetRoot]
+    tasks.register('checkStandaloneInputs') {
+        doLast {
+            if (!gameManifest.isFile() || !new File(mobileAssetRoot, 'mobile-ui/font.bmp').isFile()) {
+                throw new GradleException('Missing local game or UI resources. Build with build-apk.ps1.')
+            }
+        }
+    }
+    tasks.configureEach {
+        if (name ==~ /mergeStandalone.*Assets/) {
+            dependsOn('checkStandaloneInputs')
+        }
+    }
+    androidResources { noCompress += ['dat', 'acm', 'int', 'msg'] }
+
+    signingConfigs {
+        // Override default debug signing config to make sure every CI runner
+        // uses the same key for painless updates.
+        def debugKeystorePropertiesFile = rootProject.file('debug-keystore.properties')
+        if (debugKeystorePropertiesFile.exists()) {
+            def debugKeystoreProperties = new Properties()
+            debugKeystoreProperties.load(new FileInputStream(debugKeystorePropertiesFile))
+
+            debug {
+                storeFile rootProject.file(debugKeystoreProperties.getProperty('storeFile'))
+                storePassword debugKeystoreProperties.getProperty('storePassword')
+                keyAlias debugKeystoreProperties.getProperty('keyAlias')
+                keyPassword debugKeystoreProperties.getProperty('keyPassword')
+            }
+        }
+
+        def releaseKeystoreProperties = new Properties()
+        def releaseKeystorePropertiesFile = rootProject.file('release-keystore.properties')
+        if (releaseKeystorePropertiesFile.exists()) {
+            releaseKeystoreProperties.load(new FileInputStream(releaseKeystorePropertiesFile))
+
+            release {
+                storeFile rootProject.file(releaseKeystoreProperties.getProperty('storeFile'))
+                storePassword releaseKeystoreProperties.getProperty('storePassword')
+                keyAlias releaseKeystoreProperties.getProperty('keyAlias')
+                keyPassword releaseKeystoreProperties.getProperty('keyPassword')
+            }
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Prevents signing keys clashes between debug and release versions
+            // for painless development.
+            applicationIdSuffix '.debug'
+        }
+        release {
+            minifyEnabled false
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+
+            // Release signing config is optional and might not be present in CI
+            // builds, hence `findByName`.
+            signingConfig signingConfigs.findByName('release')
+        }
+    }
+
+    splits {
+        abi {
+            enable true
+            reset()
+            include 'arm64-v8a', 'x86_64'
+            universalApk false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+
+    applicationVariants.all { variant ->
+        tasks["merge${variant.name.capitalize()}Assets"]
+            .dependsOn("externalNativeBuild${variant.name.capitalize()}")
+    }
+
+    if (!project.hasProperty('EXCLUDE_NATIVE_LIBS')) {
+        sourceSets.main {
+            jniLibs.srcDir 'libs'
+        }
+        externalNativeBuild {
+            cmake {
+                path '../../../CMakeLists.txt'
+                version '3.22.1'
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation 'androidx.documentfile:documentfile:1.0.1'
+}

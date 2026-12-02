@@ -1,65 +1,68 @@
 # Fallout 1 Mobile
 
-**Touch-oriented Android-версия на базе Fallout 1 Community Edition.** Управление, камера и основные окна адаптированы для игры в альбомной ориентации. Мобильный интерфейс подключён к диалогам, бою и правилам Community Edition. При сборке используются данные из вашей копии Fallout 1.
+**A touch-oriented Android version based on Fallout 1 Community Edition.** The controls, camera, and main screens are designed for landscape play. The mobile interface uses Community Edition's existing dialogue, combat, and game rules. The build uses data from your own copy of Fallout 1.
 
-**Версия исходников:** 1.0.3-mobile.16 · Android versionCode 16 · исправление загрузки сохранения `bos`.
-**Платформы сборки:** ARM64 для смартфона · x86_64 для эмулятора.
+**Source version:** 1.0.3-mobile.16 (Android versionCode 16), including the fix for loading the `bos` save.
 
-[Сборка APK](#сборка-apk) · [Что реализовано](#что-реализовано) · [Известные ограничения и проблемы](#известные-ограничения-и-проблемы) · [Лицензия](#лицензия)
+**Build targets:** ARM64 for phones and x86_64 for emulators.
 
-```mermaid
+[Build the APK](#build-the-apk) · [Features](#features) · [Known issues and limitations](#known-issues-and-limitations) · [License](#license)
+
+~~~mermaid
 flowchart LR
-    S["Исходники проекта"] --> B["Локальная сборка"]
-    G["Ваша установка Fallout 1"] --> B
-    B --> A["APK для смартфона или эмулятора"]
-```
+    S["Project source code"] --> B["Local build"]
+    G["Your Fallout 1 installation"] --> B
+    B --> A["APK for a phone or emulator"]
+~~~
 
-## Сборка APK
+## Build the APK
 
-Подготовьте установленную английскую копию Fallout 1, JDK 17, Python 3.10+ и Android SDK с платформой 36, Build Tools 36.0.0, CMake 3.22.1 и NDK 29.0.14206865. Скопируйте репозиторий на свой компьютер и запустите из его корня в PowerShell:
+You need an installed English copy of Fallout 1, Git, Python 3.10+, JDK 17, and the Android SDK with Platform 36, Build-Tools 36.0.0, CMake 3.22.1, and NDK 29.0.14206865. Clone the repository and run this command in PowerShell from the repository root.
 
-    .\build-apk.ps1 -GameDir 'C:\Games\Fallout'
+~~~powershell
+.\build-apk.ps1 -GameDir 'C:\Games\Fallout'
+~~~
 
-Скрипт использует закреплённые версии зависимостей. Пути к APK, подпись и требования к каталогу игры описаны в [руководстве по сборке](docs/build.md).
+The script uses pinned dependency versions. See the [build guide](docs/build.md) for game directory requirements, APK output paths, and signing instructions.
 
-Репозиторий содержит исходники и инструменты. Оригинальные игровые архивы, озвучка, ролики, локализация, готовые APK и ключи подписи хранятся локально. Стандартная сборка формирует оформление мобильных панелей средствами проекта и берёт необходимые игровые ресурсы из указанной установки. Если у вас есть локальный экспорт принятого оформления, его можно указать через `-UiExportDir`.
+The repository contains source code and build tools. The original game archives, voices, videos, localization files, APKs, and signing keys stay on your machine. The standard build generates the mobile panels locally using resources from your Fallout installation. To use a local export of the previously approved UI, pass its directory with `-UiExportDir`.
 
-Если приложение уже установлено, для обновления поверх него нужен APK с той же подписью. Перед первой установкой новой локальной сборки проверьте подпись и сделайте резервную копию сохранений. [Подробности](docs/build.md)
+An APK must use the same signing key to update an existing installation. Verify the signature and back up your saves before installing a new local build. [Signing and update instructions](docs/build.md#updating-an-existing-installation)
 
-## Что реализовано
+## Features
 
-| Область | Что можно делать |
+| Area | What's available |
 | --- | --- |
-| **Управление и камера** | Касаться игрового мира для перемещения и взаимодействия, двигать камеру свайпом, менять масштаб двумя пальцами. Камера снова следует за персонажем, когда он начинает двигаться. Удержание открывает полудугу доступных действий. |
-| **HUD и бой** | Видеть HP, класс брони, очки действий, боезапас, статусы и журнал игры. Короткое касание оружия меняет режим. Удержание применяет предмет или перезаряжает оружие. Действие LOOK пишет в журнал. |
-| **Персонаж и развитие** | Выбирать готового персонажа, создавать своего, просматривать лист персонажа, распределять очки навыков и выбирать перки. |
-| **Инвентарь и лут** | Просматривать предметы, прокручивать список и переносить вещи удержанием. Окно ACTIONS открывается поверх инвентаря. Доступны вложенные контейнеры, подбор лута, переключение между телами и использование предмета на цели. |
-| **Диалоги и обмен** | Прокручивать реплики, выбирать ответы, открывать историю, вводить тему через ASK ABOUT. В обмене доступны расчёт стоимости, выбор количества и перенос предметов между предложениями. |
-| **Pip-Boy и карты** | Просматривать задания, автомапы и архивы, пользоваться отдыхом. У карт города и мира крупные точки входа и управление пальцем. |
-| **Сохранения и настройки** | Сохранять и загружать игру через десять слотов с превью, менять параметры и возвращаться в главное меню. Звуки кнопок, таймеров и предметов берутся из локальных игровых данных. |
+| **Controls and camera** | Tap the world to move or interact, drag to pan, and pinch to zoom. The camera resumes following the character when they move. Touch and hold to open a semicircle of available actions. |
+| **HUD and combat** | See hit points, armor class, action points, ammunition, status effects, and the game log. Tap the weapon button to cycle modes. Hold it to use the item or reload the weapon. LOOK sends its result to the game log. |
+| **Character and progression** | Select a preset character or create your own. View the character sheet, allocate skill points, and choose perks. |
+| **Inventory and looting** | Inspect items, scroll the inventory, and touch and hold to drag items. ACTIONS opens over the inventory. Open nested containers, collect loot, switch between bodies, and use items on targets. |
+| **Dialogue and barter** | Scroll dialogue, choose replies, review conversation history, and enter topics with ASK ABOUT. Barter shows item values and lets you choose quantities and transfer items between offers. |
+| **Pip-Boy and maps** | View quests, automaps, and archives, and use the rest function. Town and world maps have larger entry markers and touch controls. |
+| **Saves and settings** | Save and load through ten slots with previews, change settings, and return to the main menu. Button, timer, and item sounds come from the local game data. |
 
-Экран выбора части тела при прицельном выстреле сохраняет классическую компоновку с мобильной кнопкой CANCEL. Выбор этажа лифта использует классический экран.
+Aimed shots use the classic body-part picker with a mobile CANCEL button. Elevators use the classic floor selector.
 
-## Известные ограничения и проблемы
+## Known issues and limitations
 
-| Состояние | Детали |
+| Area | Details |
 | --- | --- |
-| **Русский язык ещё не подключён** | Пункт RUSSIAN / 1C пока недоступен. Для переключения нужны подключение русских ресурсов и поддержка кириллицы в новых окнах. |
-| **Вложенные контейнеры в обмене** | В окне BARTER контейнер передаётся целиком. Его содержимое можно просматривать через инвентарь и лут. |
-| **Ориентация и ввод** | Интерфейс рассчитан на прямые касания в альбомной ориентации. Портретная компоновка и режим виртуального тачпада отсутствуют. |
-| **Клавиатура и доступность** | Экранный ввод испытан в отдельных сценариях. Совместимость с разными системными клавиатурами, TalkBack и Switch Access требует проверки. |
-| **Охват тестов** | Поздние локации, случайные встречи и все варианты кражи, оружия и диалогов проверены частично. Просадки кадров в Junktown удалось уменьшить на эмуляторе в предыдущей версии. Результат на смартфонах ещё предстоит измерить. |
+| **Russian localization** | RUSSIAN / 1C is currently disabled. Enabling it requires integrating the Russian resources and adding Cyrillic support to the mobile screens. |
+| **Nested containers in barter** | BARTER transfers a container as a whole. You can inspect its contents in the inventory and loot screens. |
+| **Orientation and input** | The interface uses direct touch in landscape orientation. Portrait layout and a virtual touchpad are unavailable. |
+| **Keyboard and accessibility** | On-screen typing was tested in selected scenarios. Compatibility with different Android keyboards, TalkBack, and Switch Access still needs testing. |
+| **Test coverage** | Testing only partially covered late-game locations, random encounters, and variations in stealing, weapons, and dialogue. An earlier build reduced frame drops in Junktown on the emulator. The improvement has yet to be measured on phones. |
 
-В предыдущих тестовых сборках на x86_64-эмуляторе проверены вход в лифт Glow и возврат в главное меню после одного подтверждения. Сохранение `bos` загрузилось до игрового мира после правки превью. ARM64 APK той версии прошёл проверку сборки, подписи и ресурсов. Полный прогон на смартфоне для неё не проводился.
+In earlier x86_64 emulator builds, tests verified entry into the Glow elevator and a return to the main menu after a single confirmation. The `bos` save loaded into the game world after the save preview fix. The ARM64 APK passed the build, signing, and resource checks. It did not receive a full playthrough on a phone.
 
-## Проверка v16
+## v16 verification
 
-Из установленной английской игры собраны APK для ARM64 и x86_64. На эмуляторе API 36 сборка с локально подготовленным оформлением открыла главное меню и загрузила тестовое сохранение до игрового мира. Проверка v16 на физическом смартфоне ещё не проводилась.
+Built ARM64 and x86_64 APKs using an installed English copy of Fallout 1. On an Android API 36 emulator, the build with locally generated UI assets opened the main menu and loaded a test save into the game world. v16 has yet to be tested on a physical phone.
 
-## Баг-репорты
+## Reporting bugs
 
-Для отчёта об ошибке укажите версию APK, устройство и версию Android, последовательность действий и ожидаемый результат. Если ошибка зависит от локации или сохранения, достаточно указать локацию, название слота и момент вылета. Можно приложить журнал сбоя без персональных данных через [Issues](../../issues).
+Include the APK version, device, Android version, steps to reproduce, and expected result. For a crash tied to a location or save, include the location, save slot name, and what you were doing when the game crashed. You can attach a crash log with personal information removed. [Issues](https://github.com/GureevVO/Fallout1-Mobile/issues)
 
-## Лицензия
+## License
 
-Fallout 1 Mobile содержит изменения к Fallout 1 Community Edition. Код используется по [Sustainable Use License](LICENSE.md). Игровые данные предоставляются собственной копией Fallout 1.
+Fallout 1 Mobile modifies Fallout 1 Community Edition. The code is provided under the [Sustainable Use License](LICENSE.md). You supply the game data from your own copy of Fallout 1.

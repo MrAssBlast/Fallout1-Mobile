@@ -69,12 +69,6 @@ Captured in-game on Android test builds using the previously approved UI. Select
 | **Keyboard and accessibility** | On-screen typing was tested in selected scenarios. Compatibility with different Android keyboards, TalkBack, and Switch Access still needs testing. |
 | **Test coverage** | Testing only partially covered late-game locations, random encounters, and variations in stealing, weapons, and dialogue. An earlier build reduced frame drops in Junktown on the emulator. The improvement has yet to be measured on phones. |
 
-In earlier x86_64 emulator builds, tests verified entry into the Glow elevator and a return to the main menu after a single confirmation. The `bos` save loaded into the game world after the save preview fix. The ARM64 APK passed the build, signing, and resource checks. It did not receive a full playthrough on a phone.
-
-## v16 verification
-
-Built ARM64 and x86_64 APKs using an installed English copy of Fallout 1. On an Android API 36 emulator, the build with locally generated UI assets opened the main menu and loaded a test save into the game world. v16 has yet to be tested on a physical phone.
-
 ## Reporting bugs
 
 Include the APK version, device, Android version, steps to reproduce, and expected result. For a crash tied to a location or save, include the location, save slot name, and what you were doing when the game crashed. You can attach a crash log with personal information removed. [Issues](https://github.com/GureevVO/Fallout1-Mobile/issues)
